@@ -1,0 +1,135 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Próximos Eventos",
+              "weight": "Bolder",
+              "size": "Medium"
+            },
+            {
+              "type": "TextBlock",
+              "text": "${lastUpdated}",
+              "size": "Small",
+              "isSubtle": true,
+              "spacing": "None"
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "auto",
+          "items": [
+            {
+              "type": "ActionSet",
+              "actions": [
+                {
+                  "type": "Action.Execute",
+                  "title": "↻",
+                  "verb": "refresh"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Nenhum evento nos próximos dias.",
+      "isSubtle": true,
+      "$when": "${count(events) == 0}"
+    },
+    {
+      "type": "Container",
+      "$data": "${events}",
+      "spacing": "Small",
+      "items": [
+        {
+          "type": "ColumnSet",
+          "separator": true,
+          "columns": [
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "Container",
+                  "minHeight": "100%",
+                  "width": "4px",
+                  "style": "accent",
+                  "bleed": true
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "ColumnSet",
+                  "columns": [
+                    {
+                      "type": "Column",
+                      "width": "stretch",
+                      "items": [
+                        {
+                          "type": "TextBlock",
+                          "text": "${title}",
+                          "weight": "Bolder",
+                          "wrap": false,
+                          "maxLines": 1
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Column",
+                      "width": "auto",
+                      "items": [
+                        {
+                          "type": "TextBlock",
+                          "text": "${source}",
+                          "color": "${if(source == 'Outlook', 'accent', 'warning')}",
+                          "weight": "Bolder",
+                          "size": "Small"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "${dateDisplay} • ${timeDisplay}",
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "📍 ${location}",
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None",
+                  "$when": "${$root.widgetSize == 'large' && location != ''}"
+                }
+              ]
+            }
+          ],
+          "selectAction": {
+            "type": "Action.OpenUrl",
+            "url": "${webLink}"
+          }
+        }
+      ]
+    }
+  ]
+}

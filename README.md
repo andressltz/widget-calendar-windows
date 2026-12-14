@@ -18,7 +18,8 @@ widget-calendar-win/
 │   └── CalendarEvent.cs             # Modelo unificado de evento
 │
 ├── Services/
-│   ├── OutlookCalendarService.cs    # Autenticação MSAL.NET e chamadas ao Microsoft Graph
+│   ├── OutlookWebViewSession.cs     # Sessão WebView2 oculta com SSO do Windows/Edge
+│   ├── OutlookCalendarService.cs    # Leitura de eventos do Outlook via WebView2 / Graph
 │   ├── GoogleCalendarService.cs     # Autenticação OAuth2 Desktop e Google Calendar API v3
 │   └── CalendarAggregator.cs        # Agregação e ordenação cronológica dos eventos
 │
@@ -86,15 +87,10 @@ dotnet build UnifiedCalendarWidget.csproj -c Debug -p:Platform=x64
 
 ## ⚙️ Pré-requisitos e Configuração de APIs
 
-### 1. Microsoft Entra ID (Outlook Calendar)
-1. Acesse o [Portal do Microsoft Entra](https://entra.microsoft.com/) e registre um novo aplicativo:
-   - **Supported account types**: Contas corporativas e pessoais (*Accounts in any organizational directory and personal Microsoft accounts*).
-   - **Redirect URI**: Plataforma *Mobile and desktop applications* com URI `http://localhost`.
-2. Em **API Permissions**, adicione `Calendars.Read` (Microsoft Graph).
-3. Abra `Services/OutlookCalendarService.cs` e substitua:
-   ```csharp
-   private const string ClientId = "SEU_AZURE_CLIENT_ID";
-   ```
+### 1. Outlook Calendar (WebView2 + SSO do Windows / Edge)
+- **Não é necessário registrar aplicativo no Microsoft Entra ID nem informar `ClientId`.**
+- O serviço utiliza o **WebView2** (`CoreWebView2`) com `AllowSingleSignOnUsingOSPrimaryAccount = true`, aproveitando automaticamente a conta Microsoft conectada no Windows / Edge para carregar sua agenda do Outlook Web em segundo plano (mantendo eventuais tokens apenas em memória).
+- Caso a conta ainda exija confirmação inicial ou MFA, uma janela do WebView2 será exibida apenas na primeira vez; após o login, a sessão fica salva no perfil local do WebView2 em `%LocalAppData%\UnifiedCalendarWidget\WebView2`.
 
 ### 2. Google Cloud Console (Google Calendar)
 1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e crie um projeto.
@@ -115,8 +111,9 @@ dotnet build UnifiedCalendarWidget.csproj -c Debug -p:Platform=x64
    - `Square44x44Logo.png` (44x44)
    - `Square150x150Logo.png` (150x150)
    - `StoreLogo.png` (50x50)
-2. Restaure os pacotes e compile o projeto no terminal integrado (VS Code ou Antigravity IDE):
+2. Se o widget já estiver rodando em segundo plano, encerre-o antes de recompilar; depois restaure e compile no terminal integrado (VS Code ou Antigravity IDE):
    ```powershell
+   Stop-Process -Name UnifiedCalendarWidget -Force -ErrorAction SilentlyContinue
    dotnet restore UnifiedCalendarWidget.csproj
    dotnet build UnifiedCalendarWidget.csproj -c Debug -p:Platform=x64
    ```

@@ -11,6 +11,8 @@ namespace UnifiedCalendarWidget.Services
         private readonly OutlookCalendarService _outlookService = new();
         private readonly GoogleCalendarService _googleService = new();
 
+        public string LastOutlookStatus => _outlookService.LastStatusNote;
+
         public async Task<List<CalendarEvent>> GetUnifiedScheduleAsync()
         {
             var start = DateTime.UtcNow;

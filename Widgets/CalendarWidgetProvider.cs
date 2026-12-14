@@ -17,6 +17,10 @@ namespace UnifiedCalendarWidget.Widgets
     public class CalendarWidgetProvider : IWidgetProvider
     {
         private static readonly ConcurrentDictionary<string, WidgetContext> ActiveWidgets = new();
+        private static readonly JsonSerializerOptions CamelCaseJsonOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        };
         private readonly CalendarAggregator _aggregator = new();
         private Timer? _periodicTimer;
         private string? _cardTemplate;
@@ -37,12 +41,14 @@ namespace UnifiedCalendarWidget.Widgets
 
         public void CreateWidget(WidgetContext widgetContext)
         {
+            WidgetDiagnostics.Log("Widget", $"CreateWidget: {widgetContext.Id} ({widgetContext.Size})");
             ActiveWidgets[widgetContext.Id] = widgetContext;
             _ = UpdateWidgetDataAsync(widgetContext.Id);
         }
 
         public void Activate(WidgetContext widgetContext)
         {
+            WidgetDiagnostics.Log("Widget", $"Activate: {widgetContext.Id} ({widgetContext.Size})");
             ActiveWidgets[widgetContext.Id] = widgetContext;
 
             // Inicia o timer periódico para atualizar os dados a cada 15 minutos
@@ -118,15 +124,19 @@ namespace UnifiedCalendarWidget.Widgets
                 };
 
                 var displayEvents = allEvents.Take(takeCount).ToList();
+                string statusSuffix = displayEvents.Count == 0 && !string.IsNullOrEmpty(_aggregator.LastOutlookStatus)
+                    ? $" • {_aggregator.LastOutlookStatus}"
+                    : string.Empty;
 
                 var payload = new
                 {
                     widgetSize = context.Size.ToString().ToLowerInvariant(),
-                    lastUpdated = $"Atualizado às {DateTime.Now:HH:mm}",
+                    lastUpdated = $"Atualizado às {DateTime.Now:HH:mm}{statusSuffix}",
                     events = displayEvents
                 };
 
-                string jsonData = JsonSerializer.Serialize(payload);
+                string jsonData = JsonSerializer.Serialize(payload, CamelCaseJsonOptions);
+                WidgetDiagnostics.Log("Widget", $"Atualizando card {widgetId} com {displayEvents.Count} evento(s).");
 
                 var updateOptions = new WidgetUpdateRequestOptions(widgetId)
                 {
@@ -138,7 +148,7 @@ namespace UnifiedCalendarWidget.Widgets
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[WidgetProvider] Erro ao atualizar: {ex.Message}");
+                WidgetDiagnostics.Log("Widget", $"Erro ao atualizar: {ex.Message}");
             }
         }
     }

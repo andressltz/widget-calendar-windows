@@ -1,6 +1,6 @@
 ## .NET / MSBuild build outputs
-#[Bb]in/
-#[Oo]bj/
+[Bb]in/
+[Oo]bj/
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
